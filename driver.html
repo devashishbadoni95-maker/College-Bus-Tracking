@@ -1,0 +1,49 @@
+\<!DOCTYPE html>
+<html>
+<head>
+<title>Driver Panel</title>
+</head>
+
+<body>
+
+<!-- 🔐 LOGIN CHECK (TOP PAR) -->
+<script>
+if (!localStorage.getItem("driverLogin")) {
+  location.href = "driver-login.html";
+}
+</script>
+
+<h2>🚌 Driver Panel</h2>
+<p>Bus ki live location bheji ja rahi hai...</p>
+
+<script>
+navigator.geolocation.watchPosition(
+  pos => {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+
+    console.log("Sending:", lat, lng);
+
+    // 📡 SEND LOCATION TO SERVER
+    fetch("/update-location", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lat: lat,
+        lng: lng,
+        students: 25
+      })
+    });
+  },
+  err => {
+    alert("📍 Location allow karo!");
+  },
+  {
+    enableHighAccuracy: true,
+    maximumAge: 0
+  }
+);
+</script>
+
+</body>
+</html>

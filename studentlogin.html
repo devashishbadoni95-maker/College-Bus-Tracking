@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Login</title>
+</head>
+
+<body>
+
+<h2>🎓 Student Login</h2>
+
+<input id="u" placeholder="Username"><br><br>
+<input id="p" type="password" placeholder="Password"><br><br>
+
+<button type="button" onclick="login()">Login</button>
+
+<script>
+function login() {
+  console.log("Student login clicked");
+
+  fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: document.getElementById("u").value,
+      password: document.getElementById("p").value,
+      role: "student"
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log("Server response:", data);
+
+    if (data.success) {
+      localStorage.setItem("studentLogin", "true");
+      location.href = "student.html";
+    } else {
+      alert("❌ Invalid Student Login");
+    }
+  });
+}
+</script>
+
+</body>
+</html>

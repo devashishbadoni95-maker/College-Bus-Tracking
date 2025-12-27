@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Driver Login</title>
+</head>
+
+<body>
+
+<h2>🚍 Driver Login</h2>
+
+<!-- ❌ form tag use NAHI kar rahe -->
+<input id="u" placeholder="Username"><br><br>
+<input id="p" type="password" placeholder="Password"><br><br>
+
+<!-- ✅ type="button" VERY IMPORTANT -->
+<button type="button" onclick="login()">Login</button>
+
+<script>
+function login() {
+  console.log("Login button clicked"); // DEBUG
+
+  fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      username: document.getElementById("u").value,
+      password: document.getElementById("p").value,
+      role: "driver"
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log("Server response:", data);
+
+    if (data.success) {
+      localStorage.setItem("driverLogin", "true");
+      location.href = "driver.html";
+    } else {
+      alert("❌ Invalid Driver Login");
+    }
+  })
+  .catch(err => {
+    alert("❌ Server error");
+    console.error(err);
+  });
+}
+</script>
+
+</body>
+</html>

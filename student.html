@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student View</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+#map { height: 500px; }
+</style>
+</head>
+
+<body>
+<script>
+if (!localStorage.getItem("studentLogin")) {
+  location.href = "student-login.html";
+}
+</script>
+
+<h2>🧑‍🎓 Student Bus Tracking</h2>
+<div id="map"></div>
+
+<script>
+// ---------------- MAP ----------------
+var map = L.map('map').setView([30.3165, 78.0322], 14);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
+.addTo(map);
+
+// ---------------- BUS ICON ----------------
+var busIcon = L.icon({
+  iconUrl: 'bus.png',
+  iconSize: [50, 50],
+  iconAnchor: [25, 25]
+});
+
+// ---------------- BUS MARKER ----------------
+var busMarker = L.marker(
+  [30.3165, 78.0322],
+  { icon: busIcon }
+).addTo(map);
+
+// ---------------- BUS STOPS DATA ----------------
+var busStops = [
+  {
+    name: "College Gate",
+    lat: 30.3170,
+    lng: 78.0328,
+    students: 25
+  },
+  {
+    name: "Main Chowk",
+    lat: 30.3180,
+    lng: 78.0335,
+    students: 18
+  }
+];
+
+// ---------------- STOP MARKERS ----------------
+busStops.forEach(stop => {
+  L.marker([stop.lat, stop.lng])
+    .addTo(map)
+    .bindPopup("📍 " + stop.name);
+});
+
+// ---------------- DISTANCE CHECK FUNCTION ----------------
+function isNearStop(busLat, busLng, stopLat, stopLng) {
+  let distance = Math.sqrt(
+    Math.pow(busLat - stopLat, 2) +
+    Math.pow(busLng - stopLng, 2)
+  );
+  return distance < 0.0003; // stop range
+}
+
+// ---------------- BUS MOVE + POPUP ----------------
+function fakeMove() {
+  var lat = busMarker.getLatLng().lat + 0.0001;
+  var lng = busMarker.getLatLng().lng + 0.0001;
+
+  busMarker.setLatLng([lat, lng]);
+  map.setView([lat, lng]);
+
+  busStops.forEach(stop => {
+    if (isNearStop(lat, lng, stop.lat, stop.lng)) {
+      busMarker.bindPopup(
+        "🚌 <b>Bus Stop:</b> " + stop.name + "<br>" +
+        "👦 <b>Students on Bus:</b> " + stop.students
+      ).openPopup();
+    }
+  });
+}
+
+// ---------------- AUTO MOVE ----------------
+setInterval(fakeMove, 3000);
+</script>
+
+</body>
+</html>
